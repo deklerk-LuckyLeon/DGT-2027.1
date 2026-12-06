@@ -217,3 +217,29 @@ body::after{background:var(--topo) center/cover no-repeat;-webkit-mask:none;mask
 .mhud{pointer-events:none}.mhud>*{pointer-events:auto}
 @media (max-width:600px){.mlayers{width:calc(100vw - 150px);font-size:12.5px;padding:10px}}
 .mhud{z-index:4}
+
+/* ==== design review, Dec 2026 ==== */
+/* phone tab bar: docked and solid, the current section in a gold pill */
+@media (max-width:760px){
+  .tabbar{left:0;right:0;bottom:0;height:auto;min-height:64px;padding:0 env(safe-area-inset-right,0px) max(10px,env(safe-area-inset-bottom,0px)) env(safe-area-inset-left,0px);border-radius:0;border-top:1px solid #3A3B3C}
+  .tabbar a{gap:4px;padding-top:6px;font-size:12px;border-radius:0;min-height:58px}
+  .tabbar a svg{width:56px;height:30px;padding:4px 17px;box-sizing:border-box;border-radius:999px;overflow:visible}
+  .tabbar a[aria-current="true"]{color:#F4EDDD;font-weight:600}
+  .tabbar a[aria-current="true"] svg{background:rgba(229,161,60,.2);color:var(--sunset-gold)}
+  body{padding-bottom:calc(84px + env(safe-area-inset-bottom,0px))}
+  /* Home: route facts in a 2 x 2 grid, a compact poll card */
+  .hb-facts{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px 12px}
+  .hb-poll{flex-wrap:nowrap;padding:10px 10px 10px 14px;border-radius:16px}
+  .hb-poll .btn{flex:none}
+}
+/* gear rows on phones: gram fields show every digit, bigger tap targets */
+@media (max-width:520px){
+  .item{grid-template-columns:30px minmax(0,1fr) 96px 40px;gap:4px;min-height:48px}
+  .item .g input{width:76px}
+  .item .exp{width:40px;height:44px}
+}
+.intro-more{margin-top:2px}
+.intro-more summary{cursor:pointer;font-size:13px;color:var(--accent-text);text-decoration:underline;width:max-content;padding:6px 0}
+.intro-more .note{margin-top:2px}
+/* setup switch when both setups are the same: the other one reads as a dashed 'same as' */
+.seg-same button[aria-pressed="false"]{border:1px dashed var(--sunset-gold);border-radius:inherit;color:var(--accent-text)}

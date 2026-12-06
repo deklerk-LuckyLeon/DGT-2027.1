@@ -19,3 +19,12 @@
 .dgt-bar span{flex:1 1 280px;min-width:0}
 .dgt-bar .btn{white-space:nowrap}
 
+
+/* design review, Dec 2026: on phones the look-around banner is one line */
+.dgt-bar .bar-short{display:none}
+@media (max-width:600px){
+  .dgt-bar{flex-wrap:nowrap;padding-block:4px;font-size:13px}
+  .dgt-bar .bar-long{display:none}
+  .dgt-bar .bar-short{display:inline;flex:1 1 auto;color:var(--ink-muted)}
+  .dgt-bar .btn{min-height:44px;padding-inline:16px;border-radius:999px}
+}

@@ -1,6 +1,6 @@
 <!doctype html><html lang="en"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<meta name="dgt-build" content="92b2d82a23f7">
+<meta name="dgt-build" content="15bf1118e070">
 <title>DGT Trip Planner</title>
 <meta name="theme-color" content="#222324">
 <link rel="manifest" href="manifest.webmanifest">
@@ -1188,6 +1188,32 @@ body::after{background:var(--topo) center/cover no-repeat;-webkit-mask:none;mask
 @media (max-width:600px){.mlayers{width:calc(100vw - 150px);font-size:12.5px;padding:10px}}
 .mhud{z-index:4}
 
+/* ==== design review, Dec 2026 ==== */
+/* phone tab bar: docked and solid, the current section in a gold pill */
+@media (max-width:760px){
+  .tabbar{left:0;right:0;bottom:0;height:auto;min-height:64px;padding:0 env(safe-area-inset-right,0px) max(10px,env(safe-area-inset-bottom,0px)) env(safe-area-inset-left,0px);border-radius:0;border-top:1px solid #3A3B3C}
+  .tabbar a{gap:4px;padding-top:6px;font-size:12px;border-radius:0;min-height:58px}
+  .tabbar a svg{width:56px;height:30px;padding:4px 17px;box-sizing:border-box;border-radius:999px;overflow:visible}
+  .tabbar a[aria-current="true"]{color:#F4EDDD;font-weight:600}
+  .tabbar a[aria-current="true"] svg{background:rgba(229,161,60,.2);color:var(--sunset-gold)}
+  body{padding-bottom:calc(84px + env(safe-area-inset-bottom,0px))}
+  /* Home: route facts in a 2 x 2 grid, a compact poll card */
+  .hb-facts{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px 12px}
+  .hb-poll{flex-wrap:nowrap;padding:10px 10px 10px 14px;border-radius:16px}
+  .hb-poll .btn{flex:none}
+}
+/* gear rows on phones: gram fields show every digit, bigger tap targets */
+@media (max-width:520px){
+  .item{grid-template-columns:30px minmax(0,1fr) 96px 40px;gap:4px;min-height:48px}
+  .item .g input{width:76px}
+  .item .exp{width:40px;height:44px}
+}
+.intro-more{margin-top:2px}
+.intro-more summary{cursor:pointer;font-size:13px;color:var(--accent-text);text-decoration:underline;width:max-content;padding:6px 0}
+.intro-more .note{margin-top:2px}
+/* setup switch when both setups are the same: the other one reads as a dashed 'same as' */
+.seg-same button[aria-pressed="false"]{border:1px dashed var(--sunset-gold);border-radius:inherit;color:var(--accent-text)}
+
 /* ---- website: sign-in gate ---- */
 .gate{position:fixed;inset:0;z-index:200;background:var(--surface);display:flex;align-items:flex-start;justify-content:center;overflow:auto;padding:max(24px,env(safe-area-inset-top)) 16px 24px}
 .gate::before{content:"";position:fixed;inset:0;z-index:-1;background:var(--ink);opacity:.1;-webkit-mask:var(--topo) center/cover no-repeat;mask:var(--topo) center/cover no-repeat}
@@ -1208,6 +1234,15 @@ body::after{background:var(--topo) center/cover no-repeat;-webkit-mask:none;mask
 .dgt-bar span{flex:1 1 280px;min-width:0}
 .dgt-bar .btn{white-space:nowrap}
 
+
+/* design review, Dec 2026: on phones the look-around banner is one line */
+.dgt-bar .bar-short{display:none}
+@media (max-width:600px){
+  .dgt-bar{flex-wrap:nowrap;padding-block:4px;font-size:13px}
+  .dgt-bar .bar-long{display:none}
+  .dgt-bar .bar-short{display:inline;flex:1 1 auto;color:var(--ink-muted)}
+  .dgt-bar .btn{min-height:44px;padding-inline:16px;border-radius:999px}
+}
 </style>
 </head><body>
 <div id="gate" class="gate" hidden><form class="g-card" autocomplete="on">
@@ -1532,9 +1567,12 @@ function renderView(v){
 function rerender(){ var y=window.scrollY; renderView(view); window.scrollTo(0,y); }
 window.addEventListener('hashchange',function(){ var h=parseHash(); show(h.v,h.day); });
 
+function setupSame(){ return JSON.stringify(L.lo.A)===JSON.stringify(L.lo.B); }
+function setupLabel(k){ return (k!==L.active&&setupSame())?L.names[k]+' · same as '+L.names[L.active]:L.names[k]+' · '+kg(summary(L.lo[k]).base); }
 function setupSwitch(){
-  return '<div class="seg" role="group" aria-label="Gear setup">'+['A','B'].map(function(k){
-    return '<button data-setup="'+k+'" aria-pressed="'+(L.active===k)+'">'+esc(L.names[k])+' · '+kg(summary(L.lo[k]).base)+'</button>';
+  var same=setupSame();
+  return '<div class="seg'+(same?' seg-same':'')+'" role="group" aria-label="Gear setup">'+['A','B'].map(function(k){
+    return '<button data-setup="'+k+'" aria-pressed="'+(L.active===k)+'">'+esc(setupLabel(k))+'</button>';
   }).join('')+'</div>';
 }
 var SER=[['base','var(--c1)','Base gear'],['food','var(--c2)','Food'],['water','var(--c3)','Water'],['fuel','var(--c4)','Fuel and other consumables']];
@@ -1573,7 +1611,7 @@ function hbNext(){
     :'<p class="note" style="margin:6px 0 0">You\'re up to date. Check back as the group fills in the plan.</p>';
 }
 function vOverview(){
-  var on=datesOn(), s=summary(cur()), est=estList(s).length;
+  var on=datesOn(), s=summary(cur()), est=s.est;
   var poll=on?'':'<div class="hb-poll"><div class="hb-poll-t"><b>The dates poll is open</b><span>Pick the start dates that work for you. Flights come after.</span></div><button class="btn primary" data-act="gopoll">Vote on dates</button></div>';
   var stages=PLAN.stages.map(function(sg,i){ var last=i===PLAN.stages.length-1;
     return '<li><a class="hb-stage'+(last?' last':'')+'" href="#day-'+sg.day+'"><span class="hb-day">DAY '+sg.day+'</span><span class="hb-st">'+esc(sg.title.replace(' → ',' to '))+'</span><span class="hb-sm">'+fmt(sg.dist,1)+' km, '+(last?fmt(sg.down)+' m down':fmt(sg.up)+' m up')+'</span></a></li>'; }).join('');
@@ -1722,7 +1760,7 @@ async function lockDates(o,btn){
 /* ----- the live figures bar under the header: the same numbers in the same place while you edit ----- */
 function updateLive(){
   var el=$('tb-live'); if(!el) return; var g=groupOf(view)[0], h='';
-  if(g==='kit'){ var s=summary(cur()); h='<span class="lv-name">'+esc(L.names[L.active])+'</span><span><b>'+kg(s.base)+'</b> base</span><span><b>'+kg(s.worn)+'</b> worn</span><span><b>'+kg(s.pack)+'</b> pack at the start'+(estList(s).length?' <span class="lv-est">estimate</span>':'')+'</span><span class="lv-opt"><b>'+kg(s.skin)+'</b> skin-out</span>'+(s.miss.length?'<span class="lv-warn">'+s.miss.length+' essential'+(s.miss.length>1?'s':'')+' not ticked</span>':''); }
+  if(g==='kit'){ var s=summary(cur()); h='<span class="lv-name">'+esc(L.names[L.active])+'</span><span><b>'+kg(s.base)+'</b> base</span><span><b>'+kg(s.worn)+'</b> worn</span><span><b>'+kg(s.pack)+'</b> pack at the start'+(estList(s).length?' <span class="lv-est">estimate'+(s.est?' · '+s.est+' not weighed':'')+'</span>':'')+'</span><span class="lv-opt"><b>'+kg(s.skin)+'</b> skin-out</span>'+(s.miss.length?'<span class="lv-warn">'+s.miss.length+' essential'+(s.miss.length>1?'s':'')+' not ticked</span>':''); }
   else if(view==='food'){ var fd=food(), t=+L.food.kcal||0, b=burnEst(); h='<span class="lv-name">'+esc((fMenu()||{}).name||'Quick estimate')+'</span><span'+(fd.menu&&t&&fd.kcal<t-50?' class="lv-warn"':'')+'><b>'+fmt(fd.kcal)+'</b> of '+fmt(t)+' kcal a day</span><span><b>'+fmt(fd.perDay)+' g</b> a day</span><span><b>'+kg(fd.total)+'</b> to carry'+(fd.menu?'':' <span class="lv-est">estimate</span>')+'</span>'+(b?'<span class="lv-opt"><b>'+(b.kg>0.05?'−'+fmt(b.kg,1):'±0')+' kg</b> body weight</span>':''); }
   el.innerHTML=h; el.hidden=!h; setHdr();
 }
@@ -1854,6 +1892,9 @@ function vGear(scope){
       '</div>';
   }).join('');
   var intro=group
+    ?'Shared kit, split evenly unless you enter what you carry.'
+    :'Grey numbers are typical weights until you weigh yours.';
+  var introMore=group
     ?'Shared kit: cooking, navigation and communication, and first aid. Each person\'s share is the total divided by the group, unless you enter what you actually carry. The gas itself counts as a consumable; stoves, pots and empty canisters count as base weight.'
     :'Your own kit, including your tent. The grey number on each line is a typical weight: it counts in your totals until you weigh your own and type it in, so your totals start as an estimate. Open ▸ to put in your own item (brand and model) and to weigh it part by part. Use “+ Add item” only for things that don\'t fit a line. Each category counts as carried gear, worn, or consumable.';
   var s=summary(lo);
@@ -1873,7 +1914,7 @@ function vGear(scope){
       '<div class="sum-row" style="border:0"><span><b>Pack at the start</b></span><b id="g-pack"></b></div><div id="g-est"></div>'+
       '<div id="g-comp"></div><div class="note" id="g-cls" style="margin-top:8px"></div>'+
       '<div id="g-warn"></div><p class="note"><a href="#weight">Full weight breakdown</a> · food and water are set on <a href="#food">Food &amp; fuel</a>.</p></div>';
-  return '<div class="head" style="padding-top:12px"><div><h2>'+(group?'Group gear':'My gear')+'</h2><p class="note">'+intro+'</p></div>'+
+  return '<div class="head" style="padding-top:12px"><div><h2>'+(group?'Group gear':'My gear')+'</h2><p class="note">'+intro+'</p><details class="intro-more"><summary>How it works</summary><p class="note">'+introMore+'</p></details></div>'+
     '<div class="toolbar">'+setupSwitch()+'<button class="btn ghost" data-act="reset-scope" data-scope="'+scope+'">Reset this list</button></div></div>'+
     (group?GG.card()+'<h3 style="margin-top:6px">What the group\'s kit weighs</h3><p class="note" style="margin-top:-6px">Your own copy for working out pack weight: tick, weigh and split it here. Saved in this browser only.</p>':'')+
     '<div class="gear-grid"><div class="card">'+(group?'':'<div class="cat" id="g-claimed">'+claimedHTML()+'</div>')+list+
@@ -1898,7 +1939,7 @@ function updateGear(){
     var est=0; all.forEach(function(i){ if(i.cat===c&&i.scope===sc){ var st=stOf(lo,i.id); n++; if(isOn(i,st)){on++; t+=weightOf(i,st); if(isEst(i,st)) est++;} } });
     el.textContent=on+' of '+n+', '+(est?'about ':'')+kg(t);
   });
-  document.querySelectorAll('.seg [data-setup]').forEach(function(b){ var k=b.dataset.setup; b.textContent=L.names[k]+' · '+kg(summary(L.lo[k]).base); });
+  document.querySelectorAll('.seg [data-setup]').forEach(function(b){ var k=b.dataset.setup; b.textContent=setupLabel(k); var sg=b.parentNode; if(sg) sg.classList.toggle('seg-same',setupSame()); });
 }
 function findItem(id){ var a=items(cur()); for(var i=0;i<a.length;i++) if(a[i].id===id) return a[i]; return null; }
 
@@ -3620,7 +3661,7 @@ var ADVICE=(function(){
     var lo=cur(), a=analyse(lo), s=a.s, pr=a.pr, sp=spec(lo);
     var prioUI='<div class="adv-prio"><span class="note" style="margin:0">What matters most</span><div class="seg" role="group" aria-label="Priority">'+MODES.map(function(m){ return '<button type="button" data-act="prio" data-m="'+m[0]+'" aria-pressed="'+(pr.mode===m[0])+'">'+m[1]+'</button>'; }).join('')+'</div>'+
       '<label class="adv-chk"><input type="checkbox" data-act="prio-sleep"'+(pr.sleep?' checked':'')+'> Keep my sleep system as it is</label></div>';
-    var fitUI='<div class="adv-fit"><h4>Fit for the DGT in March</h4><div class="adv-specs"><label class="field">Bag comfort rating (°C)<input type="number" step="0.5" data-act="spec" data-k="bag" value="'+(sp.bag!=null?sp.bag:'')+'" placeholder="e.g. 3"></label>'+
+    var fitUI='<div class="adv-fit"><h4>Fit for the DGT</h4><div class="adv-specs"><label class="field">Bag comfort rating (°C)<input type="number" step="0.5" data-act="spec" data-k="bag" value="'+(sp.bag!=null?sp.bag:'')+'" placeholder="e.g. 3"></label>'+
       '<label class="field">Mat R-value<input type="number" step="0.1" min="0" data-act="spec" data-k="mat" value="'+(sp.mat!=null?sp.mat:'')+'" placeholder="e.g. 4.1"></label></div>'+
       '<ul class="adv-checks">'+checks(a.fit)+'</ul>'+
       '<p class="note">Against ten years of weather on these dates; see <a href="#weather">Weather</a>.</p></div>';
@@ -3970,7 +4011,7 @@ PEOPLE.start(); FOOD.start();
   function bar(kind,detail){
     var b=document.getElementById('dgt-bar'); if(!b){ b=document.createElement('div'); b.id='dgt-bar'; b.className='dgt-bar'; b.setAttribute('role','status'); document.body.insertBefore(b,document.getElementById('app')); }
     if(!kind){ b.hidden=true; return; } b.hidden=false;
-    b.innerHTML=kind==='guest'?'<span>You\'re looking around without signing in: the group\'s shared plans are hidden and nothing you change is shared.</span><button class="btn primary" data-dgt="in">Sign in</button>'
+    b.innerHTML=kind==='guest'?'<span class="bar-long">You\'re looking around without signing in: the group\'s shared plans are hidden and nothing you change is shared.</span><span class="bar-short">Looking around · nothing is shared</span><button class="btn primary" data-dgt="in">Sign in</button>'
       :'<span>Couldn\'t reach the group sheet'+(detail?' ('+detail+')':'')+'. You\'re seeing what this device saved last time; changes stay on this device.</span><button class="btn" data-dgt="retry">Try again</button><button class="linkbtn" data-dgt="out">Sign in as someone else</button>';
   }
   function start(trip){

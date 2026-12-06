@@ -305,9 +305,12 @@ function renderView(v){
 function rerender(){ var y=window.scrollY; renderView(view); window.scrollTo(0,y); }
 window.addEventListener('hashchange',function(){ var h=parseHash(); show(h.v,h.day); });
 
+function setupSame(){ return JSON.stringify(L.lo.A)===JSON.stringify(L.lo.B); }
+function setupLabel(k){ return (k!==L.active&&setupSame())?L.names[k]+' · same as '+L.names[L.active]:L.names[k]+' · '+kg(summary(L.lo[k]).base); }
 function setupSwitch(){
-  return '<div class="seg" role="group" aria-label="Gear setup">'+['A','B'].map(function(k){
-    return '<button data-setup="'+k+'" aria-pressed="'+(L.active===k)+'">'+esc(L.names[k])+' · '+kg(summary(L.lo[k]).base)+'</button>';
+  var same=setupSame();
+  return '<div class="seg'+(same?' seg-same':'')+'" role="group" aria-label="Gear setup">'+['A','B'].map(function(k){
+    return '<button data-setup="'+k+'" aria-pressed="'+(L.active===k)+'">'+esc(setupLabel(k))+'</button>';
   }).join('')+'</div>';
 }
 var SER=[['base','var(--c1)','Base gear'],['food','var(--c2)','Food'],['water','var(--c3)','Water'],['fuel','var(--c4)','Fuel and other consumables']];
@@ -346,7 +349,7 @@ function hbNext(){
     :'<p class="note" style="margin:6px 0 0">You\'re up to date. Check back as the group fills in the plan.</p>';
 }
 function vOverview(){
-  var on=datesOn(), s=summary(cur()), est=estList(s).length;
+  var on=datesOn(), s=summary(cur()), est=s.est;
   var poll=on?'':'<div class="hb-poll"><div class="hb-poll-t"><b>The dates poll is open</b><span>Pick the start dates that work for you. Flights come after.</span></div><button class="btn primary" data-act="gopoll">Vote on dates</button></div>';
   var stages=PLAN.stages.map(function(sg,i){ var last=i===PLAN.stages.length-1;
     return '<li><a class="hb-stage'+(last?' last':'')+'" href="#day-'+sg.day+'"><span class="hb-day">DAY '+sg.day+'</span><span class="hb-st">'+esc(sg.title.replace(' → ',' to '))+'</span><span class="hb-sm">'+fmt(sg.dist,1)+' km, '+(last?fmt(sg.down)+' m down':fmt(sg.up)+' m up')+'</span></a></li>'; }).join('');
@@ -495,7 +498,7 @@ async function lockDates(o,btn){
 /* ----- the live figures bar under the header: the same numbers in the same place while you edit ----- */
 function updateLive(){
   var el=$('tb-live'); if(!el) return; var g=groupOf(view)[0], h='';
-  if(g==='kit'){ var s=summary(cur()); h='<span class="lv-name">'+esc(L.names[L.active])+'</span><span><b>'+kg(s.base)+'</b> base</span><span><b>'+kg(s.worn)+'</b> worn</span><span><b>'+kg(s.pack)+'</b> pack at the start'+(estList(s).length?' <span class="lv-est">estimate</span>':'')+'</span><span class="lv-opt"><b>'+kg(s.skin)+'</b> skin-out</span>'+(s.miss.length?'<span class="lv-warn">'+s.miss.length+' essential'+(s.miss.length>1?'s':'')+' not ticked</span>':''); }
+  if(g==='kit'){ var s=summary(cur()); h='<span class="lv-name">'+esc(L.names[L.active])+'</span><span><b>'+kg(s.base)+'</b> base</span><span><b>'+kg(s.worn)+'</b> worn</span><span><b>'+kg(s.pack)+'</b> pack at the start'+(estList(s).length?' <span class="lv-est">estimate'+(s.est?' · '+s.est+' not weighed':'')+'</span>':'')+'</span><span class="lv-opt"><b>'+kg(s.skin)+'</b> skin-out</span>'+(s.miss.length?'<span class="lv-warn">'+s.miss.length+' essential'+(s.miss.length>1?'s':'')+' not ticked</span>':''); }
   else if(view==='food'){ var fd=food(), t=+L.food.kcal||0, b=burnEst(); h='<span class="lv-name">'+esc((fMenu()||{}).name||'Quick estimate')+'</span><span'+(fd.menu&&t&&fd.kcal<t-50?' class="lv-warn"':'')+'><b>'+fmt(fd.kcal)+'</b> of '+fmt(t)+' kcal a day</span><span><b>'+fmt(fd.perDay)+' g</b> a day</span><span><b>'+kg(fd.total)+'</b> to carry'+(fd.menu?'':' <span class="lv-est">estimate</span>')+'</span>'+(b?'<span class="lv-opt"><b>'+(b.kg>0.05?'−'+fmt(b.kg,1):'±0')+' kg</b> body weight</span>':''); }
   el.innerHTML=h; el.hidden=!h; setHdr();
 }
@@ -627,6 +630,9 @@ function vGear(scope){
       '</div>';
   }).join('');
   var intro=group
+    ?'Shared kit, split evenly unless you enter what you carry.'
+    :'Grey numbers are typical weights until you weigh yours.';
+  var introMore=group
     ?'Shared kit: cooking, navigation and communication, and first aid. Each person\'s share is the total divided by the group, unless you enter what you actually carry. The gas itself counts as a consumable; stoves, pots and empty canisters count as base weight.'
     :'Your own kit, including your tent. The grey number on each line is a typical weight: it counts in your totals until you weigh your own and type it in, so your totals start as an estimate. Open ▸ to put in your own item (brand and model) and to weigh it part by part. Use “+ Add item” only for things that don\'t fit a line. Each category counts as carried gear, worn, or consumable.';
   var s=summary(lo);
@@ -646,7 +652,7 @@ function vGear(scope){
       '<div class="sum-row" style="border:0"><span><b>Pack at the start</b></span><b id="g-pack"></b></div><div id="g-est"></div>'+
       '<div id="g-comp"></div><div class="note" id="g-cls" style="margin-top:8px"></div>'+
       '<div id="g-warn"></div><p class="note"><a href="#weight">Full weight breakdown</a> · food and water are set on <a href="#food">Food &amp; fuel</a>.</p></div>';
-  return '<div class="head" style="padding-top:12px"><div><h2>'+(group?'Group gear':'My gear')+'</h2><p class="note">'+intro+'</p></div>'+
+  return '<div class="head" style="padding-top:12px"><div><h2>'+(group?'Group gear':'My gear')+'</h2><p class="note">'+intro+'</p><details class="intro-more"><summary>How it works</summary><p class="note">'+introMore+'</p></details></div>'+
     '<div class="toolbar">'+setupSwitch()+'<button class="btn ghost" data-act="reset-scope" data-scope="'+scope+'">Reset this list</button></div></div>'+
     (group?GG.card()+'<h3 style="margin-top:6px">What the group\'s kit weighs</h3><p class="note" style="margin-top:-6px">Your own copy for working out pack weight: tick, weigh and split it here. Saved in this browser only.</p>':'')+
     '<div class="gear-grid"><div class="card">'+(group?'':'<div class="cat" id="g-claimed">'+claimedHTML()+'</div>')+list+
@@ -671,7 +677,7 @@ function updateGear(){
     var est=0; all.forEach(function(i){ if(i.cat===c&&i.scope===sc){ var st=stOf(lo,i.id); n++; if(isOn(i,st)){on++; t+=weightOf(i,st); if(isEst(i,st)) est++;} } });
     el.textContent=on+' of '+n+', '+(est?'about ':'')+kg(t);
   });
-  document.querySelectorAll('.seg [data-setup]').forEach(function(b){ var k=b.dataset.setup; b.textContent=L.names[k]+' · '+kg(summary(L.lo[k]).base); });
+  document.querySelectorAll('.seg [data-setup]').forEach(function(b){ var k=b.dataset.setup; b.textContent=setupLabel(k); var sg=b.parentNode; if(sg) sg.classList.toggle('seg-same',setupSame()); });
 }
 function findItem(id){ var a=items(cur()); for(var i=0;i<a.length;i++) if(a[i].id===id) return a[i]; return null; }
 
@@ -2393,7 +2399,7 @@ var ADVICE=(function(){
     var lo=cur(), a=analyse(lo), s=a.s, pr=a.pr, sp=spec(lo);
     var prioUI='<div class="adv-prio"><span class="note" style="margin:0">What matters most</span><div class="seg" role="group" aria-label="Priority">'+MODES.map(function(m){ return '<button type="button" data-act="prio" data-m="'+m[0]+'" aria-pressed="'+(pr.mode===m[0])+'">'+m[1]+'</button>'; }).join('')+'</div>'+
       '<label class="adv-chk"><input type="checkbox" data-act="prio-sleep"'+(pr.sleep?' checked':'')+'> Keep my sleep system as it is</label></div>';
-    var fitUI='<div class="adv-fit"><h4>Fit for the DGT in March</h4><div class="adv-specs"><label class="field">Bag comfort rating (°C)<input type="number" step="0.5" data-act="spec" data-k="bag" value="'+(sp.bag!=null?sp.bag:'')+'" placeholder="e.g. 3"></label>'+
+    var fitUI='<div class="adv-fit"><h4>Fit for the DGT</h4><div class="adv-specs"><label class="field">Bag comfort rating (°C)<input type="number" step="0.5" data-act="spec" data-k="bag" value="'+(sp.bag!=null?sp.bag:'')+'" placeholder="e.g. 3"></label>'+
       '<label class="field">Mat R-value<input type="number" step="0.1" min="0" data-act="spec" data-k="mat" value="'+(sp.mat!=null?sp.mat:'')+'" placeholder="e.g. 4.1"></label></div>'+
       '<ul class="adv-checks">'+checks(a.fit)+'</ul>'+
       '<p class="note">Against ten years of weather on these dates; see <a href="#weather">Weather</a>.</p></div>';
