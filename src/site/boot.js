@@ -61,7 +61,7 @@
   function bar(kind,detail){
     var b=document.getElementById('dgt-bar'); if(!b){ b=document.createElement('div'); b.id='dgt-bar'; b.className='dgt-bar'; b.setAttribute('role','status'); document.body.insertBefore(b,document.getElementById('app')); }
     if(!kind){ b.hidden=true; return; } b.hidden=false;
-    b.innerHTML=kind==='guest'?'<span>You\'re looking around without signing in: the group\'s shared plans are hidden and nothing you change is shared.</span><button class="btn primary" data-dgt="in">Sign in</button>'
+    b.innerHTML=kind==='guest'?'<span class="bar-long">You\'re looking around without signing in: the group\'s shared plans are hidden and nothing you change is shared.</span><span class="bar-short">Looking around · nothing is shared</span><button class="btn primary" data-dgt="in">Sign in</button>'
       :'<span>Couldn\'t reach the group sheet'+(detail?' ('+detail+')':'')+'. You\'re seeing what this device saved last time; changes stay on this device.</span><button class="btn" data-dgt="retry">Try again</button><button class="linkbtn" data-dgt="out">Sign in as someone else</button>';
   }
   function start(trip){
