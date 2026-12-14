@@ -74,7 +74,7 @@
     if(!online) bar(S.who&&S.k?'offline':'guest',start.err); else bar(null);
   }
   function decorate(){ // signed-in line and the share switch on the Overview "Your data" card
-    var paint=function(){ var card=document.querySelector('[data-act="backup"]'); if(!card) return; card=card.closest('.card'); if(!card||card.querySelector('.dgt-acct')) return;
+    var paint=function(){ var card=document.querySelector('[data-act="backup"]'); if(!card) return; card=card.closest('.card, .ov-sec'); if(!card||card.querySelector('.dgt-acct')) return;
       var box=document.createElement('div'); box.className='dgt-acct';
       box.innerHTML=online?('<p class="note">Signed in as <b></b>'+(S.isAdmin?' (organiser)':'')+'. <button class="linkbtn" data-dgt="out">Switch person</button></p>'+
         '<label class="adv-chk"><input type="checkbox" id="dgt-share"'+(lsg('dgt-share')!=='0'?' checked':'')+'> Save my gear and food menu to the group sheet under my name</label>'+
