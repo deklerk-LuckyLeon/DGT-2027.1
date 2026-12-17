@@ -1,7 +1,7 @@
 {
- "datesStatus": "Tentative",
+ "datesStatus": "Confirmed",
  "arrive": "",
- "start": "2027-03-15",
+ "start": "2027-03-22",
  "depart": "",
  "notes": "The start week is set by the dates poll. Plan to arrive 2–3 days early to acclimatise.",
  "bookings": [
@@ -18,7 +18,7 @@
    "id": "b2",
    "type": "Transfer",
    "title": "Shuttle Johannesburg → Witsieshoek Mountain Lodge",
-   "date": "2027-03-14",
+   "date": "2027-03-21",
    "details": "About 4–5 hours by road. Operators on the Links page.",
    "status": "To book",
    "cost": ""
@@ -27,7 +27,7 @@
    "id": "b3",
    "type": "Accommodation",
    "title": "Witsieshoek Mountain Lodge, night before Day 1",
-   "date": "2027-03-14",
+   "date": "2027-03-21",
    "details": "Closest beds to Sentinel Car Park",
    "status": "To book",
    "cost": ""
@@ -36,7 +36,7 @@
    "id": "b4",
    "type": "Transfer",
    "title": "Lodge shuttle to Sentinel Car Park",
-   "date": "2027-03-15",
+   "date": "2027-03-22",
    "details": "Run by the lodge (R160 per person each way, 2026–27 rate). Buy the Witsieshoek day permit here.",
    "status": "To book",
    "cost": ""
@@ -45,7 +45,7 @@
    "id": "b5",
    "type": "Other",
    "title": "Ezemvelo KZN Wildlife hiking permits",
-   "date": "2027-03-14",
+   "date": "2027-03-21",
    "details": "Bought in person at an Ezemvelo office (e.g. Royal Natal) before the start; also covers rescue. Sign the mountain register.",
    "status": "To book",
    "cost": ""
@@ -54,7 +54,7 @@
    "id": "b6",
    "type": "Accommodation",
    "title": "Night after the finish, near Bushman's Nek",
-   "date": "2027-03-24",
+   "date": "2027-03-31",
    "details": "Bushman's Nek resort or Underberg area. Carry passports: there is a border post at Bushman's Nek.",
    "status": "To book",
    "cost": ""
@@ -63,7 +63,7 @@
    "id": "b7",
    "type": "Transfer",
    "title": "Shuttle Bushman's Nek → Johannesburg",
-   "date": "2027-03-25",
+   "date": "2027-04-01",
    "details": "About 6–7 hours. Underberg operators on the Links page.",
    "status": "To book",
    "cost": ""
